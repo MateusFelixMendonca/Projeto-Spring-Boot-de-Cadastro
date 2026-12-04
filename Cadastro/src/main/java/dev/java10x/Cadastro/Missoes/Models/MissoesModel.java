@@ -9,9 +9,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity 
 @Table(name = "tb_missoes") 
+@AllArgsConstructor 
+@NoArgsConstructor 
+@Data 
 public class MissoesModel {
     
     @Id 
@@ -22,7 +28,7 @@ public class MissoesModel {
     private String dificuldade;
 
     //Uma missao pode ter varios ninjas
-    @OneToMany(mappedBy = "missoes")
+    @OneToMany (mappedBy = "missoes")
     private List<NinjaModel> ninjas;
 
 }
