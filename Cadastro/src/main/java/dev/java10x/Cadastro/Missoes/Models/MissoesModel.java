@@ -2,6 +2,8 @@ package dev.java10x.Cadastro.Missoes.Models;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import dev.java10x.Cadastro.Ninjas.Models.NinjaModel;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -29,6 +31,7 @@ public class MissoesModel {
 
     //Uma missao pode ter varios ninjas
     @OneToMany (mappedBy = "missoes")
+    @JsonIgnore
     private List<NinjaModel> ninjas;
 
 }

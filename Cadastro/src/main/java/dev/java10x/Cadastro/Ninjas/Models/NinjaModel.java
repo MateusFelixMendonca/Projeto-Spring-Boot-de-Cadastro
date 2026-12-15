@@ -13,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,9 +31,11 @@ public class NinjaModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Long id;
 
+    @NotBlank(message = "O ninja deve conter um nome.")
     @Column(name = "name")
     private String nome;
 
+    @NotBlank(message = "Email necessário")
     @Column(unique = true)
     private String email;
 
@@ -44,7 +47,7 @@ public class NinjaModel {
 
     //@ManyToOne um ninja tem uma unica missao
     @ManyToOne 
-    @JoinColumn(name = "missoes_id") //Foreign Key  
+    @JoinColumn(name = "missoes_id", nullable = true) //Foreign Key  
     private MissoesModel missoes;
 
    
