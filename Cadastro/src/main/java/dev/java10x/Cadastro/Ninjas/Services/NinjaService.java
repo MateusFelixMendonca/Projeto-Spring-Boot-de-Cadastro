@@ -2,6 +2,7 @@ package dev.java10x.Cadastro.Ninjas.Services;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.aspectj.bridge.Message;
 import org.springframework.http.HttpStatus;
@@ -9,34 +10,42 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import dev.java10x.Cadastro.Ninjas.Models.NinjaDTO;
+import dev.java10x.Cadastro.Ninjas.Models.NinjaMapper;
 import dev.java10x.Cadastro.Ninjas.Models.NinjaModel;
 import dev.java10x.Cadastro.Ninjas.Repository.NinjaRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class NinjaService {
     
-    private NinjaRepository ninjaRepository;
-
-    public NinjaService(NinjaRepository ninjaRepository){
-        this.ninjaRepository = ninjaRepository;
-    }
+    private final NinjaRepository ninjaRepository;
+    private final NinjaMapper ninjaMapper;
 
     // Listar todos os meus ninjas
-    public List<NinjaModel> listarNinjas(){
-        return ninjaRepository.findAll();
+    public List<NinjaDTO> listarNinjas(){
+        List<NinjaModel> ninjas = ninjaRepository.findAll();
+        return ninjas.stream()
+            .map(ninjaMapper::map)
+            .collect(Collectors.toList());
     }
 
-    public NinjaModel listarNinjasById(Long id){
-        Optional<NinjaModel> ninjaModel = ninjaRepository.findById(id);
-        return ninjaModel.orElse(null);
+    public NinjaDTO listarNinjasById(Long id){
+        Optional<NinjaModel> ninjaPorId = ninjaRepository.findById(id);
+        return ninjaPorId.map(ninjaMapper::map).orElse(null);
     }
 
-    public NinjaModel criarNinja(NinjaModel ninja){
-        if(ninjaRepository.existsByEmail(ninja.getEmail())){
+    public NinjaDTO criarNinja(NinjaDTO ninjaDTO){
+        if(ninjaRepository.existsByEmail(ninjaDTO.getEmail())){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Credenciais inválidas");
         }
 
-        return ninjaRepository.save(ninja);
+        NinjaModel ninja = ninjaMapper.map(ninjaDTO);
+
+        ninja = ninjaRepository.save(ninja);
+
+        return ninjaMapper.map(ninja);
     }
 
     public void deletarNinja(Long id){
@@ -49,19 +58,22 @@ public class NinjaService {
         ninjaRepository.delete(ninja);
     }
 
-    public NinjaModel atualizarNinja(Long id, NinjaModel ninjaAtualizado){
+    public NinjaDTO atualizarNinja(Long id, NinjaDTO ninjaAtualizado){
         NinjaModel ninja = ninjaRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ninja não enctonrado com id: " + id));
         if(ninjaRepository.existsByEmail(ninja.getEmail())){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Credenciais incorretas, ou já presentes no sistema.");
         }
+        NinjaModel ninjaModel = ninjaMapper.map(ninjaAtualizado);
 
-        ninja.setEmail(ninjaAtualizado.getEmail());
-        ninja.setIdade(ninjaAtualizado.getIdade());
-        ninja.setImgUrl(ninjaAtualizado.getImgUrl());
-        ninja.setNome(ninjaAtualizado.getNome());
-        ninja.setMissoes(ninjaAtualizado.getMissoes());
+        ninja.setEmail(ninjaModel.getEmail());
+        ninja.setIdade(ninjaModel.getIdade());
+        ninja.setImgUrl(ninjaModel.getImgUrl());
+        ninja.setNome(ninjaModel.getNome());
+        ninja.setMissoes(ninjaModel.getMissoes());
 
-        return ninjaRepository.save(ninja);
+        ninjaRepository.save(ninja);
+
+        return ninjaMapper.map(ninja);
     }
 
 

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import dev.java10x.Cadastro.Ninjas.Models.NinjaDTO;
 import dev.java10x.Cadastro.Ninjas.Models.NinjaModel;
 import dev.java10x.Cadastro.Ninjas.Services.NinjaService;
 import jakarta.validation.Valid;
@@ -23,11 +24,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequestMapping 
 public class NinjaController {
     
-    private final Cadastro.Ninjas.Repository.NinjaRepository ninjaRepository;
+    private final NinjaRepository ninjaRepository;
     //depois de instaciar a classe e criar um construtor pra ela, e so puxar os dados
     private NinjaService ninjaService;
 
-    public NinjaController(NinjaService ninjaService, Cadastro.Ninjas.Repository.NinjaRepository ninjaRepository) {
+    public NinjaController(NinjaService ninjaService, NinjaRepository ninjaRepository) {
         this.ninjaService = ninjaService;
         this.ninjaRepository = ninjaRepository;
     }
@@ -43,26 +44,26 @@ public class NinjaController {
     
     // Adicionar ninja (CREATE)
     @PostMapping("/criar")
-    public NinjaModel criarNinja(@RequestBody @Valid NinjaModel ninjaModel) {
-        return ninjaService.criarNinja(ninjaModel);
+    public NinjaDTO criarNinja(@RequestBody @Valid NinjaDTO ninjaDTO) {
+        return ninjaService.criarNinja(ninjaDTO);
     }
     
     // Mostrar todos os ninjas (READ)
     @GetMapping("/listar")
-    public List<NinjaModel> listarNinjas() {
+    public List<NinjaDTO> listarNinjas() {
         return ninjaService.listarNinjas();
     }
 
     // Mostrar ninja por id (READ)
     @GetMapping("/listar/{id}")
-    public NinjaModel listarNinjasPorId(@PathVariable Long id) {
+    public NinjaDTO listarNinjasPorId(@PathVariable Long id) {
         return ninjaService.listarNinjasById(id);
     }
 
 
     // Alterar dados dos ninjas (UPDATE)
     @PutMapping("/alterar/{id}")
-    public NinjaModel alterarNinjaPorId(@PathVariable Long id, @RequestBody NinjaModel ninja) {
+    public NinjaDTO alterarNinjaPorId(@PathVariable Long id, @RequestBody NinjaDTO ninja) {
         return ninjaService.atualizarNinja(id, ninja);
     }
 
