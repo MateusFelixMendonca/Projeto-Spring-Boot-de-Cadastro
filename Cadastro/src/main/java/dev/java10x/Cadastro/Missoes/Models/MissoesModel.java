@@ -14,12 +14,14 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity 
 @Table(name = "tb_missoes") 
 @AllArgsConstructor 
 @NoArgsConstructor 
 @Data 
+@ToString
 public class MissoesModel {
     
     @Id 

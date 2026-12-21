@@ -3,6 +3,8 @@ package dev.java10x.Cadastro.Ninjas.Controller;
 import dev.java10x.Cadastro.Ninjas.Repository.NinjaRepository;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,38 +35,32 @@ public class NinjaController {
         this.ninjaRepository = ninjaRepository;
     }
 
-
-
-    @GetMapping("/boasVindas")
-    public String boasVindas() {
-        return "Hello World";
-    }
-
     // Criacao do CRUD 
     
     // Adicionar ninja (CREATE)
     @PostMapping("/criar")
-    public NinjaDTO criarNinja(@RequestBody @Valid NinjaDTO ninjaDTO) {
-        return ninjaService.criarNinja(ninjaDTO);
+    public ResponseEntity<String> criarNinja(@RequestBody @Valid NinjaDTO ninjaDTO) {
+        NinjaDTO ninjaNovo = ninjaService.criarNinja(ninjaDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body("Ninja criado com sucesso: " + ninjaNovo.getNome() + "Com id igual a: " + ninjaNovo.getId());
     }
     
     // Mostrar todos os ninjas (READ)
     @GetMapping("/listar")
-    public List<NinjaDTO> listarNinjas() {
-        return ninjaService.listarNinjas();
+    public ResponseEntity<List<NinjaDTO>> listarNinjas() {
+        return ResponseEntity.status(HttpStatus.OK).body(ninjaService.listarNinjas());
     }
 
     // Mostrar ninja por id (READ)
     @GetMapping("/listar/{id}")
-    public NinjaDTO listarNinjasPorId(@PathVariable Long id) {
-        return ninjaService.listarNinjasById(id);
+    public ResponseEntity<NinjaDTO> listarNinjasPorId(@PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(ninjaService.listarNinjasById(id));
     }
-
 
     // Alterar dados dos ninjas (UPDATE)
     @PutMapping("/alterar/{id}")
-    public NinjaDTO alterarNinjaPorId(@PathVariable Long id, @RequestBody NinjaDTO ninja) {
-        return ninjaService.atualizarNinja(id, ninja);
+    public ResponseEntity<String> alterarNinjaPorId(@PathVariable Long id, @RequestBody NinjaDTO ninja) {
+        ninjaService.atualizarNinja(id, ninja);
+        return ResponseEntity.status(HttpStatus.OK).body("Ninja atualizado com sucesso: " + ninja);
     }
 
     // Deletar Ninja (DELETE)
@@ -73,5 +69,5 @@ public class NinjaController {
        ninjaService.deletarNinja(id);
     }
 
-
+ 
 }

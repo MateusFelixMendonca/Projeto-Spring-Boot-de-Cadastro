@@ -17,6 +17,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 //ele transforma uma classe em uma entendidade do banco de dados
 // JPA = Java Persistence API
@@ -25,6 +26,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor  //construtor sem parametros
 @AllArgsConstructor    //construtor com todos os argumentos
 @Data //cria automaticamente os getters e setter
+@ToString(exclude = "missoes")
 public class NinjaModel {
     
     @Id 

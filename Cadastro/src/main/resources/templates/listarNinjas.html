@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Ninjas — Listagem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #070910;
+            --glass-bg: rgba(255, 255, 255, 0.055);
+            --glass-bg-strong: rgba(16, 20, 32, 0.72);
+            --glass-bg-hover: rgba(255, 255, 255, 0.095);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-border-strong: rgba(255, 255, 255, 0.22);
+            --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            --glass-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+            --accent: #e11d48;
+            --accent-hover: #f43f5e;
+            --accent-soft: rgba(225, 29, 72, 0.18);
+            --accent-border: rgba(244, 63, 94, 0.42);
+            --accent-glow: 0 10px 28px rgba(225, 29, 72, 0.36);
+            --indigo-soft: rgba(99, 102, 241, 0.18);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.16);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --radius-card: 24px;
+            --radius-inner: 16px;
+            --radius-pill: 9999px;
+            --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ==================== AMBIENT GLASS BACKDROP ==================== */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 12% 14%, rgba(225, 29, 72, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 86% 18%, rgba(79, 70, 229, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 74% 85%, rgba(249, 115, 22, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 20% 82%, rgba(14, 165, 233, 0.14) 0%, transparent 42%),
+                linear-gradient(160deg, #06080f 0%, #0b101d 55%, #070910 100%);
+        }
+
+        .ambient-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: radial-gradient(circle at 50% 35%, black 25%, transparent 80%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow), var(--glass-highlight);
+        }
+
+        /* ==================== TOP NAVIGATION (GLASS PILL BAR) ==================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 14px 0;
+            background: rgba(7, 9, 16, 0.56);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .topbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 13px;
+            box-shadow: 0 8px 22px rgba(225, 29, 72, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .brand-copy {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 38px;
+            padding: 0 16px;
+            border-radius: var(--radius-pill);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 180ms ease;
+        }
+
+        .nav-pill:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.22);
+            transform: translateY(-1px);
+        }
+
+        .nav-pill--active {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.13);
+            border-color: rgba(255, 255, 255, 0.24);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        /* ==================== ROUNDED PILL BUTTONS ==================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 38px;
+            padding: 0 18px;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            height: 32px;
+            padding: 0 13px;
+            font-size: 12px;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+            box-shadow: 0 12px 30px rgba(244, 63, 94, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        .btn-glass:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-danger-glass {
+            background: rgba(225, 29, 72, 0.14);
+            color: #fda4af;
+            border-color: rgba(244, 63, 94, 0.35);
+        }
+
+        .btn-danger-glass:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.22);
+            box-shadow: 0 8px 22px rgba(225, 29, 72, 0.38);
+        }
+
+        .btn-icon {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 150ms ease;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.28);
+            transform: scale(1.06);
+        }
+
+        /* ==================== MAIN & HEADER ==================== */
+        main {
+            flex: 1;
+            padding: 36px 0 64px;
+        }
+
+        .flash-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            border-radius: 18px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            backdrop-filter: blur(18px);
+            color: #d1fae5;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            background: rgba(225, 29, 72, 0.16);
+            border: 1px solid rgba(244, 63, 94, 0.34);
+            color: #fda4af;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .page-title {
+            font-family: var(--font-display);
+            font-size: clamp(26px, 3vw, 34px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.18;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        /* ==================== ROUNDED GLASS SWITCHES ==================== */
+        .switch-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            height: 42px;
+            padding: 0 14px 0 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            user-select: none;
+        }
+
+        .switch-text {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .ui-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .ui-switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .ui-slider {
+            position: absolute;
+            inset: 0;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: var(--radius-pill);
+            transition: all 200ms ease;
+        }
+
+        .ui-slider::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 2px;
+            top: 2px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ui-switch input:checked + .ui-slider {
+            background: linear-gradient(135deg, #f43f5e, #be123c);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 16px rgba(225, 29, 72, 0.45);
+        }
+
+        .ui-switch input:checked + .ui-slider::before {
+            transform: translateX(20px);
+        }
+
+        .mode-switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            border-radius: var(--radius-pill);
+            padding: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .mode-switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .mode-option {
+            position: relative;
+            z-index: 2;
+            width: 78px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 200ms ease;
+        }
+
+        .mode-thumb {
+            position: absolute;
+            z-index: 1;
+            top: 4px;
+            left: 4px;
+            width: 78px;
+            height: 32px;
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            border-radius: var(--radius-pill);
+            box-shadow: 0 6px 18px rgba(225, 29, 72, 0.4);
+            transition: transform 220ms cubic-bezier(0.34, 1.35, 0.64, 1);
+        }
+
+        .mode-switch input:not(:checked) ~ .mode-option--table,
+        .mode-switch input:checked ~ .mode-option--cards {
+            color: #ffffff;
+        }
+
+        .mode-switch input:checked ~ .mode-thumb {
+            transform: translateX(78px);
+        }
+
+        /* ==================== GLASS STATS GRID ==================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            border-radius: var(--radius-card);
+            padding: 20px 22px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 200ms ease, border-color 200ms ease, background-color 200ms ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--glass-border-strong);
+            background: var(--glass-bg-hover);
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 20px;
+            right: 20px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        .stat-card--accent::after {
+            content: "";
+            position: absolute;
+            top: -32px;
+            right: -32px;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(244, 63, 94, 0.34), transparent 70%);
+            pointer-events: none;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            margin-top: 8px;
+            font-family: var(--font-display);
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        /* ==================== FILTER BAR ==================== */
+        .filter-panel {
+            border-radius: 22px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 420px;
+            flex-wrap: wrap;
+        }
+
+        .input-wrap {
+            position: relative;
+            flex: 1 1 260px;
+            max-width: 400px;
+        }
+
+        .input-wrap svg {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .field-input,
+        .field-select {
+            height: 40px;
+            background: rgba(7, 10, 19, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: var(--radius-pill);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 0 16px 0 40px;
+        }
+
+        .field-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .field-select {
+            padding: 0 36px 0 16px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+
+        .field-select option {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        .field-input:focus,
+        .field-select:focus {
+            outline: none;
+            border-color: rgba(244, 63, 94, 0.65);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22);
+            background: rgba(7, 10, 19, 0.8);
+        }
+
+        .count-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .count-pill strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* ==================== PILL BADGES & AVATARS ==================== */
+        .id-code {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            display: inline-block;
+        }
+
+        .rank-tag {
+            display: inline-flex;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 4px 11px;
+            border-radius: var(--radius-pill);
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.28), rgba(190, 18, 60, 0.28));
+            color: #fecdd3;
+            border: 1px solid rgba(244, 63, 94, 0.45);
+        }
+
+        .rank-tag--empty {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .difficulty-tag {
+            display: inline-flex;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(99, 102, 241, 0.22);
+            color: #c7d2fe;
+            border: 1px solid rgba(129, 140, 248, 0.35);
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        .avatar--lg {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .avatar-fallback {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.38), rgba(79, 70, 229, 0.38));
+            color: #ffffff;
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 700;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==================== GLASS TABLE ==================== */
+        .table-card {
+            border-radius: var(--radius-card);
+            overflow: hidden;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 980px;
+        }
+
+        .data-table thead tr {
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-table th {
+            padding: 15px 18px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr {
+            transition: background-color 160ms ease;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.055);
+        }
+
+        .cell-ninja {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .cell-ninja-link {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 14px;
+            text-decoration: none;
+            transition: color 150ms ease;
+        }
+
+        .cell-ninja-link:hover {
+            color: #fda4af;
+        }
+
+        .cell-email-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 3px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .cell-mission {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .cell-mission-top {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .cell-mission-id {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #fda4af;
+            font-weight: 600;
+        }
+
+        .cell-mission-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .actions-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: nowrap;
+        }
+
+        .muted-text {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* ==================== GLASS CARDS VIEW ==================== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 18px;
+        }
+
+        .ninja-card {
+            border-radius: var(--radius-card);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 200ms ease, border-color 200ms ease, background-color 200ms ease;
+        }
+
+        .ninja-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(244, 63, 94, 0.38);
+            background: var(--glass-bg-hover);
+        }
+
+        .card-head {
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .card-name {
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.25;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .card-name:hover {
+            color: #fda4af;
+        }
+
+        .card-sub {
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .dl-list {
+            padding: 6px 20px;
+            flex: 1;
+        }
+
+        .dl-row {
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            display: grid;
+            grid-template-columns: 98px minmax(0, 1fr);
+            gap: 10px;
+            align-items: center;
+        }
+
+        .dl-row:last-child {
+            border-bottom: none;
+        }
+
+        .dl-term {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .dl-desc {
+            font-size: 13px;
+            color: var(--text-primary);
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .dl-desc-truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .url-link {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #93c5fd;
+            text-decoration: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .url-link:hover {
+            color: #bfdbfe;
+            text-decoration: underline;
+        }
+
+        .mission-panel {
+            margin: 12px 20px 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-inner);
+            background: rgba(225, 29, 72, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.25);
+        }
+
+        .mission-panel--empty {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.09);
+        }
+
+        .mission-panel-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .mission-panel-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #fda4af;
+        }
+
+        .mission-panel--empty .mission-panel-label {
+            color: var(--text-muted);
+        }
+
+        .mission-panel-title {
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .card-foot {
+            padding: 14px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.18);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* ==================== EMPTY STATE ==================== */
+        .empty-box {
+            border-radius: var(--radius-card);
+            padding: 52px 28px;
+            text-align: center;
+            max-width: 520px;
+            margin: 28px auto;
+        }
+
+        .empty-box h2 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .empty-box p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        /* ==================== GLASS MODAL ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 5, 12, 0.68);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 180ms ease;
+        }
+
+        .modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 470px;
+            background: rgba(16, 20, 34, 0.86);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 26px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            overflow: hidden;
+            transform: scale(0.96);
+            transition: transform 200ms cubic-bezier(0.34, 1.35, 0.64, 1);
+        }
+
+        .modal-backdrop.is-open .modal-dialog {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 22px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(244, 63, 94, 0.28);
+            border-color: rgba(244, 63, 94, 0.5);
+            color: #ffffff;
+        }
+
+        .confirm-body {
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .confirm-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .confirm-text strong {
+            color: #ffffff;
+        }
+
+        .confirm-warning {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            color: #fde68a;
+            font-size: 12.5px;
+        }
+
+        .confirm-error {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(225, 29, 72, 0.24);
+            border: 1px solid rgba(244, 63, 94, 0.5);
+            color: #ffe4e6;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .modal-footer {
+            padding: 14px 22px 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* ==================== GLASS TOAST ==================== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 20px;
+            border-radius: var(--radius-pill);
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 180ms ease, transform 180ms ease;
+        }
+
+        .toast.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast--error {
+            background: rgba(190, 18, 60, 0.92);
+            border-color: rgba(253, 164, 175, 0.45);
+        }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(7, 9, 16, 0.45);
+            backdrop-filter: blur(16px);
+            padding: 18px 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .footer strong {
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 960px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- ==================== BARRA SUPERIOR ==================== -->
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="topbar-brand" th:href="@{/ninjas/ui/listar}">
+                <span class="brand-mark" aria-hidden="true">CN</span>
+                <span class="brand-copy">
+                    <span class="brand-name">Cadastro de Ninjas</span>
+                    <span class="brand-sub">Painel Shinobi</span>
+                </span>
+            </a>
+
+            <nav class="topbar-nav" aria-label="Navegação principal">
+                <a class="nav-pill nav-pill--active" th:href="@{/ninjas/ui/listar}">Listagem</a>
+                <a class="btn btn-primary" th:href="@{/ninjas/ui/criar}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Novo Ninja
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main>
+        <div class="container">
+
+            <!-- Mensagem Flash (se redirecionado com sucesso) -->
+            <div class="flash-banner" th:if="${mensagem != null and !#strings.isEmpty(mensagem)}" role="status">
+                <span th:text="${mensagem}">Operação realizada com sucesso!</span>
+                <button type="button" class="btn-icon" onclick="this.parentElement.remove()" aria-label="Fechar aviso">×</button>
+            </div>
+
+            <!-- Cabeçalho + Controles -->
+            <div class="page-header">
+                <div>
+                    <span class="eyebrow">GET /ninjas/ui/listar</span>
+                    <h1 class="page-title">Ninjas Cadastrados</h1>
+                    <p class="page-subtitle">Visualize, filtre, inspecione, edite e gerencie todos os shinobis registrados.</p>
+                </div>
+
+                <div class="header-controls" th:if="${ninjas != null and !#lists.isEmpty(ninjas)}">
+                    <div class="switch-pill">
+                        <label class="ui-switch" for="onlyMissionSwitch">
+                            <input type="checkbox" id="onlyMissionSwitch">
+                            <span class="ui-slider"></span>
+                        </label>
+                        <label class="switch-text" for="onlyMissionSwitch">Somente em missão</label>
+                    </div>
+
+                    <label class="mode-switch" title="Alternar entre tabela e cards">
+                        <input type="checkbox" id="viewModeSwitch" aria-label="Alternar visualização entre tabela e cards">
+                        <span class="mode-thumb" aria-hidden="true"></span>
+                        <span class="mode-option mode-option--table">Tabela</span>
+                        <span class="mode-option mode-option--cards">Cards</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Métricas em Glassmorphism -->
+            <section class="stats-grid" aria-label="Resumo dos ninjas">
+                <div class="stat-card glass stat-card--accent">
+                    <div class="stat-label">Total de Ninjas</div>
+                    <div class="stat-value" id="statTotal" th:text="${ninjas != null ? #lists.size(ninjas) : 0}">0</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-label">Em Missão</div>
+                    <div class="stat-value" id="statComMissao">0</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-label">Disponíveis</div>
+                    <div class="stat-value" id="statSemMissao">0</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-label">Média de Idade</div>
+                    <div class="stat-value" id="statMediaIdade">—</div>
+                </div>
+            </section>
+
+            <!-- Estado Vazio -->
+            <section class="empty-box glass" th:if="${ninjas == null or #lists.isEmpty(ninjas)}">
+                <h2>Nenhum ninja cadastrado</h2>
+                <p>Ainda não há registros no sistema. Cadastre o primeiro ninja para começar.</p>
+                <a class="btn btn-primary" th:href="@{/ninjas/ui/criar}">Cadastrar primeiro ninja</a>
+            </section>
+
+            <!-- Área de Dados -->
+            <div th:if="${ninjas != null and !#lists.isEmpty(ninjas)}">
+
+                <!-- Barra de Filtros -->
+                <section class="filter-panel glass" aria-label="Filtros de busca">
+                    <div class="filter-controls">
+                        <div class="input-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="search" id="searchInput" class="field-input" placeholder="Buscar por ID, nome, e-mail, rank ou missão..." aria-label="Buscar ninjas">
+                        </div>
+
+                        <select id="rankFilter" class="field-select" aria-label="Filtrar por rank">
+                            <option value="all">Todos os Ranks</option>
+                        </select>
+
+                        <button type="button" id="resetFiltersBtn" class="btn btn-glass btn-sm hidden">Limpar filtros</button>
+                    </div>
+
+                    <span class="count-pill" aria-live="polite">
+                        Exibindo <strong id="visibleCount" th:text="${#lists.size(ninjas)}">0</strong> de <span th:text="${#lists.size(ninjas)}">0</span>
+                    </span>
+                </section>
+
+                <!-- VISUALIZAÇÃO 1: TABELA -->
+                <section id="tableView" class="table-card glass" aria-label="Tabela de ninjas">
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Ninja e E-mail</th>
+                                    <th>Idade</th>
+                                    <th>Rank</th>
+                                    <th>Missão</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="ninja-row"
+                                    th:each="ninja : ${ninjas}"
+                                    th:attr="data-id=${ninja.id != null ? ninja.id : ''},
+                                             data-nome=${ninja.nome != null ? ninja.nome : ''},
+                                             data-email=${ninja.email != null ? ninja.email : ''},
+                                             data-idade=${ninja.idade},
+                                             data-rank=${ninja.rank != null ? ninja.rank : ''},
+                                             data-img=${ninja.imgUrl != null ? ninja.imgUrl : ''},
+                                             data-has-mission=${ninja.missoes != null ? 'true' : 'false'},
+                                             data-missao-id=${ninja.missoes != null and ninja.missoes.id != null ? ninja.missoes.id : ''},
+                                             data-missao-nome=${ninja.missoes != null and ninja.missoes.nome != null ? ninja.missoes.nome : ''},
+                                             data-missao-dificuldade=${ninja.missoes != null and ninja.missoes.dificuldade != null ? ninja.missoes.dificuldade : ''}">
+                                    <td>
+                                        <span class="id-code" th:text="'#' + ${ninja.id}">#1</span>
+                                    </td>
+                                    <td>
+                                        <div class="cell-ninja">
+                                            <div class="avatar">
+                                                <img th:if="${ninja.imgUrl != null and !#strings.isEmpty(ninja.imgUrl)}"
+                                                     th:src="${ninja.imgUrl}"
+                                                     th:alt="'Foto de ' + ${ninja.nome}"
+                                                     loading="lazy"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="avatar-fallback"
+                                                     th:style="${ninja.imgUrl != null and !#strings.isEmpty(ninja.imgUrl)} ? 'display:none;' : 'display:flex;'"
+                                                     th:text="${ninja.nome != null and !#strings.isEmpty(ninja.nome) ? #strings.toUpperCase(#strings.substring(ninja.nome, 0, 1)) : 'N'}">N</div>
+                                            </div>
+                                            <div>
+                                                <a class="cell-ninja-link"
+                                                   th:href="@{/ninjas/ui/listar/{id}(id=${ninja.id})}"
+                                                   th:text="${ninja.nome != null ? ninja.nome : 'Não informado'}">Naruto Uzumaki</a>
+                                                <div class="cell-email-row">
+                                                    <span th:text="${ninja.email != null and !#strings.isEmpty(ninja.email) ? ninja.email : 'E-mail não informado'}">naruto@konoha.jp</span>
+                                                    <button type="button"
+                                                            class="btn-icon copy-email-btn"
+                                                            th:if="${ninja.email != null and !#strings.isEmpty(ninja.email)}"
+                                                            th:attr="data-copy=${ninja.email}"
+                                                            title="Copiar e-mail"
+                                                            aria-label="Copiar e-mail">
+                                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td th:text="${ninja.idade} + ' anos'">17 anos</td>
+                                    <td>
+                                        <span th:if="${ninja.rank != null and !#strings.isEmpty(ninja.rank)}"
+                                              class="rank-tag"
+                                              th:text="${ninja.rank}">Hokage</span>
+                                        <span th:unless="${ninja.rank != null and !#strings.isEmpty(ninja.rank)}"
+                                              class="rank-tag rank-tag--empty">Sem Rank</span>
+                                    </td>
+                                    <td>
+                                        <div th:if="${ninja.missoes != null}" class="cell-mission">
+                                            <div class="cell-mission-top">
+                                                <span class="cell-mission-id" th:text="'#' + ${ninja.missoes.id}">#1</span>
+                                                <span class="cell-mission-name" th:text="${ninja.missoes.nome != null and !#strings.isEmpty(ninja.missoes.nome) ? ninja.missoes.nome : 'Missão sem nome'}">Nome da Missão</span>
+                                            </div>
+                                            <div>
+                                                <span class="difficulty-tag" th:text="${ninja.missoes.dificuldade != null and !#strings.isEmpty(ninja.missoes.dificuldade) ? ninja.missoes.dificuldade : 'Não definida'}">Rank S</span>
+                                            </div>
+                                        </div>
+                                        <span th:unless="${ninja.missoes != null}" class="muted-text">Sem missão</span>
+                                    </td>
+                                    <td>
+                                        <div class="actions-group">
+                                            <a class="btn btn-glass btn-sm" th:href="@{/ninjas/ui/listar/{id}(id=${ninja.id})}">Ver</a>
+                                            <a class="btn btn-glass btn-sm" th:href="@{/ninjas/ui/alterar/{id}(id=${ninja.id})}">Editar</a>
+                                            <button type="button"
+                                                    class="btn btn-danger-glass btn-sm delete-ninja-btn"
+                                                    th:attr="data-id=${ninja.id}">Deletar</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VISUALIZAÇÃO 2: CARDS -->
+                <section id="cardsView" class="cards-grid hidden" aria-label="Cards de ninjas">
+                    <article class="ninja-card glass ninja-item"
+                             th:each="ninja : ${ninjas}"
+                             th:attr="data-id=${ninja.id != null ? ninja.id : ''},
+                                      data-nome=${ninja.nome != null ? ninja.nome : ''},
+                                      data-email=${ninja.email != null ? ninja.email : ''},
+                                      data-idade=${ninja.idade},
+                                      data-rank=${ninja.rank != null ? ninja.rank : ''},
+                                      data-img=${ninja.imgUrl != null ? ninja.imgUrl : ''},
+                                      data-has-mission=${ninja.missoes != null ? 'true' : 'false'},
+                                      data-missao-id=${ninja.missoes != null and ninja.missoes.id != null ? ninja.missoes.id : ''},
+                                      data-missao-nome=${ninja.missoes != null and ninja.missoes.nome != null ? ninja.missoes.nome : ''},
+                                      data-missao-dificuldade=${ninja.missoes != null and ninja.missoes.dificuldade != null ? ninja.missoes.dificuldade : ''}">
+
+                        <div class="card-head">
+                            <div class="avatar avatar--lg">
+                                <img th:if="${ninja.imgUrl != null and !#strings.isEmpty(ninja.imgUrl)}"
+                                     th:src="${ninja.imgUrl}"
+                                     th:alt="'Foto de ' + ${ninja.nome}"
+                                     loading="lazy"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="avatar-fallback"
+                                     th:style="${ninja.imgUrl != null and !#strings.isEmpty(ninja.imgUrl)} ? 'display:none;' : 'display:flex;'"
+                                     th:text="${ninja.nome != null and !#strings.isEmpty(ninja.nome) ? #strings.toUpperCase(#strings.substring(ninja.nome, 0, 1)) : 'N'}">N</div>
+                            </div>
+                            <div>
+                                <a class="card-name"
+                                   th:href="@{/ninjas/ui/listar/{id}(id=${ninja.id})}"
+                                   th:text="${ninja.nome != null ? ninja.nome : 'Não informado'}">Naruto Uzumaki</a>
+                                <div class="card-sub">
+                                    <span class="id-code" th:text="'#' + ${ninja.id}">#1</span>
+                                    <span th:if="${ninja.rank != null and !#strings.isEmpty(ninja.rank)}"
+                                          class="rank-tag"
+                                          th:text="${ninja.rank}">Hokage</span>
+                                    <span th:unless="${ninja.rank != null and !#strings.isEmpty(ninja.rank)}"
+                                          class="rank-tag rank-tag--empty">Sem Rank</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <dl class="dl-list">
+                            <div class="dl-row">
+                                <dt class="dl-term">Idade</dt>
+                                <dd class="dl-desc" th:text="${ninja.idade} + ' anos'">17 anos</dd>
+                            </div>
+                            <div class="dl-row">
+                                <dt class="dl-term">E-mail</dt>
+                                <dd class="dl-desc">
+                                    <span class="dl-desc-truncate" th:text="${ninja.email != null and !#strings.isEmpty(ninja.email) ? ninja.email : 'Não informado'}">naruto@konoha.jp</span>
+                                    <button type="button"
+                                            class="btn-icon copy-email-btn"
+                                            th:if="${ninja.email != null and !#strings.isEmpty(ninja.email)}"
+                                            th:attr="data-copy=${ninja.email}"
+                                            title="Copiar e-mail"
+                                            aria-label="Copiar e-mail">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                    </button>
+                                </dd>
+                            </div>
+                            <div class="dl-row">
+                                <dt class="dl-term">Imagem</dt>
+                                <dd class="dl-desc">
+                                    <a th:if="${ninja.imgUrl != null and !#strings.isEmpty(ninja.imgUrl)}"
+                                       class="url-link"
+                                       th:href="${ninja.imgUrl}"
+                                       th:text="${ninja.imgUrl}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">https://...</a>
+                                    <span th:unless="${ninja.imgUrl != null and !#strings.isEmpty(ninja.imgUrl)}" class="muted-text">Sem URL</span>
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <div th:if="${ninja.missoes != null}" class="mission-panel">
+                            <div class="mission-panel-top">
+                                <span class="mission-panel-label">Missão Atribuída</span>
+                                <span class="cell-mission-id" th:text="'ID #' + ${ninja.missoes.id}">ID #1</span>
+                            </div>
+                            <div class="mission-panel-title" th:text="${ninja.missoes.nome != null and !#strings.isEmpty(ninja.missoes.nome) ? ninja.missoes.nome : 'Missão sem nome'}">Missão</div>
+                            <span class="difficulty-tag" th:text="${ninja.missoes.dificuldade != null and !#strings.isEmpty(ninja.missoes.dificuldade) ? ninja.missoes.dificuldade : 'Não definida'}">Rank S</span>
+                        </div>
+
+                        <div th:unless="${ninja.missoes != null}" class="mission-panel mission-panel--empty">
+                            <div class="mission-panel-top">
+                                <span class="mission-panel-label">Missão</span>
+                            </div>
+                            <div class="muted-text">Nenhuma missão atribuída.</div>
+                        </div>
+
+                        <div class="card-foot">
+                            <a class="btn btn-glass btn-sm" th:href="@{/ninjas/ui/listar/{id}(id=${ninja.id})}">Ver perfil</a>
+                            <a class="btn btn-glass btn-sm" th:href="@{/ninjas/ui/alterar/{id}(id=${ninja.id})}">Editar</a>
+                            <button type="button"
+                                    class="btn btn-danger-glass btn-sm delete-ninja-btn"
+                                    th:attr="data-id=${ninja.id}">Deletar</button>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Sem resultados nos filtros -->
+                <section id="noResultsBox" class="empty-box glass hidden" aria-live="polite">
+                    <h2>Nenhum resultado encontrado</h2>
+                    <p>Não há ninjas correspondentes aos critérios de busca ou filtros ativos.</p>
+                    <button type="button" id="clearFiltersEmptyBtn" class="btn btn-primary">Limpar filtros</button>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL DE CONFIRMAÇÃO DE EXCLUSÃO ==================== -->
+    <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 class="modal-title" id="deleteModalTitle">Confirmar exclusão</h2>
+                <button type="button" class="modal-close" id="closeDeleteModalBtn" aria-label="Fechar confirmação">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="confirm-body">
+                <p class="confirm-text">
+                    Tem certeza que deseja excluir o ninja <strong id="deleteNinjaLabel">#0</strong>? Essa ação não pode ser desfeita.
+                </p>
+                <div id="deleteMissionWarning" class="confirm-warning hidden">
+                    Este ninja possui uma missão atribuída. O servidor impede a exclusão de ninjas em missão.
+                </div>
+                <div id="deleteErrorBox" class="confirm-error hidden" role="alert"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-glass" id="cancelDeleteBtn">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirmDeleteBtn">Excluir ninja</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span><strong>Cadastro de Ninjas</strong> — Interface Glassmorphism</span>
+            <span>Rotas: <strong>NinjaControllerUI</strong></span>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const rows = Array.from(document.querySelectorAll('.ninja-row'));
+            const cards = Array.from(document.querySelectorAll('.ninja-item'));
+
+            // ==================== MÉTRICAS ====================
+            const statComMissao = document.getElementById('statComMissao');
+            const statSemMissao = document.getElementById('statSemMissao');
+            const statMediaIdade = document.getElementById('statMediaIdade');
+            const rankFilter = document.getElementById('rankFilter');
+
+            if (rows.length > 0) {
+                let comMissao = 0;
+                let somaIdade = 0;
+                const ranksSet = new Set();
+
+                rows.forEach(row => {
+                    if (row.dataset.hasMission === 'true') comMissao++;
+                    const idade = parseInt(row.dataset.idade, 10);
+                    if (!isNaN(idade)) somaIdade += idade;
+
+                    const rank = (row.dataset.rank || '').trim();
+                    if (rank) ranksSet.add(rank);
+                });
+
+                statComMissao.textContent = comMissao;
+                statSemMissao.textContent = rows.length - comMissao;
+                statMediaIdade.textContent = (somaIdade / rows.length).toFixed(1).replace('.', ',') + ' anos';
+
+                if (rankFilter) {
+                    Array.from(ranksSet)
+                        .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+                        .forEach(rank => {
+                            const option = document.createElement('option');
+                            option.value = rank.toLowerCase();
+                            option.textContent = 'Rank: ' + rank;
+                            rankFilter.appendChild(option);
+                        });
+                }
+            }
+
+            // ==================== TOAST ====================
+            const toast = document.getElementById('toast');
+            let toastTimer = null;
+
+            function showToast(msg, isError) {
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.toggle('toast--error', Boolean(isError));
+                toast.classList.add('is-visible');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('is-visible'), isError ? 4000 : 2400);
+            }
+
+            // Exibir feedback vindo da criação/edição via query param
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('criado') === '1') {
+                showToast('Ninja cadastrado com sucesso!');
+                window.history.replaceState({}, '', '/ninjas/ui/listar');
+            } else if (params.get('atualizado') === '1') {
+                showToast('Ninja atualizado com sucesso!');
+                window.history.replaceState({}, '', '/ninjas/ui/listar');
+            }
+
+            // ==================== COPIAR E-MAIL ====================
+            document.querySelectorAll('.copy-email-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const email = btn.dataset.copy;
+                    if (!email) return;
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(email)
+                            .then(() => showToast('E-mail copiado: ' + email))
+                            .catch(() => showToast('Não foi possível copiar o e-mail', true));
+                    } else {
+                        const tmp = document.createElement('textarea');
+                        tmp.value = email;
+                        document.body.appendChild(tmp);
+                        tmp.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(tmp);
+                        showToast('E-mail copiado: ' + email);
+                    }
+                });
+            });
+
+            // ==================== FILTROS E SWITCHES ====================
+            const searchInput = document.getElementById('searchInput');
+            const onlyMissionSwitch = document.getElementById('onlyMissionSwitch');
+            const viewModeSwitch = document.getElementById('viewModeSwitch');
+            const tableView = document.getElementById('tableView');
+            const cardsView = document.getElementById('cardsView');
+            const visibleCountEl = document.getElementById('visibleCount');
+            const noResultsBox = document.getElementById('noResultsBox');
+            const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+            const clearFiltersEmptyBtn = document.getElementById('clearFiltersEmptyBtn');
+
+            function updateViewMode() {
+                if (!tableView || !cardsView || !viewModeSwitch) return;
+                const showCards = viewModeSwitch.checked;
+                tableView.classList.toggle('hidden', showCards);
+                cardsView.classList.toggle('hidden', !showCards);
+            }
+
+            if (viewModeSwitch) viewModeSwitch.addEventListener('change', updateViewMode);
+
+            function applyFilters() {
+                if (rows.length === 0) return;
+
+                const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+                const onlyMission = onlyMissionSwitch ? onlyMissionSwitch.checked : false;
+                const rankValue = rankFilter ? rankFilter.value : 'all';
+                const hasActiveFilter = Boolean(query) || onlyMission || rankValue !== 'all';
+
+                if (resetFiltersBtn) resetFiltersBtn.classList.toggle('hidden', !hasActiveFilter);
+
+                let visibleCount = 0;
+
+                rows.forEach((row, index) => {
+                    let match = true;
+
+                    if (onlyMission && row.dataset.hasMission !== 'true') match = false;
+
+                    if (match && rankValue !== 'all') {
+                        const r = (row.dataset.rank || '').trim().toLowerCase();
+                        if (r !== rankValue) match = false;
+                    }
+
+                    if (match && query) {
+                        const text = [
+                            row.dataset.id,
+                            row.dataset.nome,
+                            row.dataset.email,
+                            row.dataset.idade,
+                            row.dataset.rank,
+                            row.dataset.missaoId,
+                            row.dataset.missaoNome,
+                            row.dataset.missaoDificuldade
+                        ].join(' ').toLowerCase();
+                        if (!text.includes(query)) match = false;
+                    }
+
+                    row.classList.toggle('hidden', !match);
+                    if (cards[index]) cards[index].classList.toggle('hidden', !match);
+                    if (match) visibleCount++;
+                });
+
+                if (visibleCountEl) visibleCountEl.textContent = visibleCount;
+                if (noResultsBox) noResultsBox.classList.toggle('hidden', visibleCount > 0);
+
+                if (visibleCount === 0) {
+                    if (tableView) tableView.style.display = 'none';
+                    if (cardsView) cardsView.style.display = 'none';
+                } else {
+                    if (tableView) tableView.style.display = '';
+                    if (cardsView) cardsView.style.display = '';
+                }
+            }
+
+            function clearFilters() {
+                if (searchInput) searchInput.value = '';
+                if (rankFilter) rankFilter.value = 'all';
+                if (onlyMissionSwitch) onlyMissionSwitch.checked = false;
+                applyFilters();
+            }
+
+            if (searchInput) searchInput.addEventListener('input', applyFilters);
+            if (rankFilter) rankFilter.addEventListener('change', applyFilters);
+            if (onlyMissionSwitch) onlyMissionSwitch.addEventListener('change', applyFilters);
+            if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', clearFilters);
+            if (clearFiltersEmptyBtn) clearFiltersEmptyBtn.addEventListener('click', clearFilters);
+
+            // ==================== DELETAR NINJA (DELETE /ninjas/ui/deletar/{id}) ====================
+            const deleteModal = document.getElementById('deleteModal');
+            const closeDeleteModalBtn = document.getElementById('closeDeleteModalBtn');
+            const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            const deleteNinjaLabel = document.getElementById('deleteNinjaLabel');
+            const deleteMissionWarning = document.getElementById('deleteMissionWarning');
+            const deleteErrorBox = document.getElementById('deleteErrorBox');
+            let pendingDelete = null;
+
+            function openDeleteModal(sourceEl) {
+                if (!deleteModal || !sourceEl) return;
+                const d = sourceEl.dataset;
+                if (!d.id) return;
+
+                pendingDelete = {
+                    id: d.id,
+                    nome: d.nome || 'Sem nome',
+                    hasMission: d.hasMission === 'true'
+                };
+
+                if (deleteNinjaLabel) deleteNinjaLabel.textContent = '#' + pendingDelete.id + ' — ' + pendingDelete.nome;
+                if (deleteMissionWarning) deleteMissionWarning.classList.toggle('hidden', !pendingDelete.hasMission);
+                if (deleteErrorBox) {
+                    deleteErrorBox.textContent = '';
+                    deleteErrorBox.classList.add('hidden');
+                }
+                if (confirmDeleteBtn) {
+                    confirmDeleteBtn.disabled = false;
+                    confirmDeleteBtn.textContent = 'Excluir ninja';
+                }
+
+                deleteModal.classList.add('is-open');
+                deleteModal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                if (cancelDeleteBtn) cancelDeleteBtn.focus();
+            }
+
+            function closeDeleteModal() {
+                if (!deleteModal) return;
+                deleteModal.classList.remove('is-open');
+                deleteModal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                pendingDelete = null;
+            }
+
+            async function executeDelete() {
+                if (!pendingDelete || !confirmDeleteBtn) return;
+
+                confirmDeleteBtn.disabled = true;
+                confirmDeleteBtn.textContent = 'Excluindo...';
+                if (deleteErrorBox) {
+                    deleteErrorBox.textContent = '';
+                    deleteErrorBox.classList.add('hidden');
+                }
+
+                try {
+                    const response = await fetch('/ninjas/ui/deletar/' + encodeURIComponent(pendingDelete.id), {
+                        method: 'DELETE',
+                        redirect: 'manual',
+                        headers: { 'Accept': 'application/json' }
+                    });
+
+                    if (response.type === 'opaqueredirect' || (response.status >= 200 && response.status < 400)) {
+                        closeDeleteModal();
+                        showToast('Ninja excluído com sucesso!');
+                        window.location.href = '/ninjas/ui/listar';
+                        return;
+                    }
+
+                    let errorMessage = '';
+                    try {
+                        const data = await response.json();
+                        if (data && data.message) errorMessage = data.message;
+                    } catch (_) {}
+
+                    if (!errorMessage) {
+                        if (response.status === 400) {
+                            errorMessage = 'Não é possível excluir um ninja que esteja em uma missão.';
+                        } else if (response.status === 404) {
+                            errorMessage = 'Ninja não encontrado.';
+                        } else {
+                            errorMessage = 'Erro ao excluir ninja (HTTP ' + response.status + ').';
+                        }
+                    }
+
+                    if (deleteErrorBox) {
+                        deleteErrorBox.textContent = errorMessage;
+                        deleteErrorBox.classList.remove('hidden');
+                    }
+                    showToast(errorMessage, true);
+                } catch (_) {
+                    const networkMsg = 'Erro de comunicação com o servidor ao tentar excluir o ninja.';
+                    if (deleteErrorBox) {
+                        deleteErrorBox.textContent = networkMsg;
+                        deleteErrorBox.classList.remove('hidden');
+                    }
+                    showToast(networkMsg, true);
+                } finally {
+                    if (confirmDeleteBtn) {
+                        confirmDeleteBtn.disabled = false;
+                        confirmDeleteBtn.textContent = 'Excluir ninja';
+                    }
+                }
+            }
+
+            document.querySelectorAll('.delete-ninja-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const source = btn.closest('.ninja-row, .ninja-item');
+                    openDeleteModal(source);
+                });
+            });
+
+            if (confirmDeleteBtn) confirmDeleteBtn.addEventListener('click', executeDelete);
+            if (closeDeleteModalBtn) closeDeleteModalBtn.addEventListener('click', closeDeleteModal);
+            if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+            if (deleteModal) {
+                deleteModal.addEventListener('click', (e) => {
+                    if (e.target === deleteModal) closeDeleteModal();
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && deleteModal && deleteModal.classList.contains('is-open')) {
+                    closeDeleteModal();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
