@@ -4,9 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.aspectj.bridge.Message;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -60,9 +58,12 @@ public class NinjaService {
 
     public NinjaDTO atualizarNinja(Long id, NinjaDTO ninjaAtualizado){
         NinjaModel ninja = ninjaRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ninja não enctonrado com id: " + id));
-        if(ninjaRepository.existsByEmail(ninja.getEmail())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Credenciais incorretas, ou já presentes no sistema.");
+        
+        boolean emailMudou = !ninja.getEmail().equalsIgnoreCase(ninjaAtualizado.getEmail());
+        if (emailMudou && ninjaRepository.existsByEmail(ninjaAtualizado.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este e-mail já está em uso por outro ninja.");
         }
+        
         NinjaModel ninjaModel = ninjaMapper.map(ninjaAtualizado);
 
         ninja.setEmail(ninjaModel.getEmail());
@@ -70,6 +71,7 @@ public class NinjaService {
         ninja.setImgUrl(ninjaModel.getImgUrl());
         ninja.setNome(ninjaModel.getNome());
         ninja.setMissoes(ninjaModel.getMissoes());
+        ninja.setRank(ninjaModel.getRank());
 
         ninjaRepository.save(ninja);
 

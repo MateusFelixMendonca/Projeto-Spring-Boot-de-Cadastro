@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Ninjas — Novo Ninja</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #070910;
+            --glass-bg: rgba(255, 255, 255, 0.055);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            --glass-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+            --accent-glow: 0 10px 28px rgba(225, 29, 72, 0.36);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --radius-card: 24px;
+            --radius-pill: 9999px;
+            --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 15% 14%, rgba(225, 29, 72, 0.25) 0%, transparent 44%),
+                radial-gradient(circle at 86% 22%, rgba(79, 70, 229, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 70% 86%, rgba(249, 115, 22, 0.14) 0%, transparent 40%),
+                linear-gradient(160deg, #06080f 0%, #0b101d 55%, #070910 100%);
+        }
+
+        .ambient-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: radial-gradient(circle at 50% 35%, black 25%, transparent 80%);
+        }
+
+        .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+        .hidden { display: none !important; }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow), var(--glass-highlight);
+        }
+
+        /* ==================== TOPBAR ==================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 14px 0;
+            background: rgba(7, 9, 16, 0.56);
+            backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+        .topbar-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-primary); }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 13px;
+            box-shadow: 0 8px 22px rgba(225, 29, 72, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .brand-copy { display: flex; flex-direction: column; }
+        .brand-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+        .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+        .topbar-nav { display: flex; align-items: center; gap: 10px; }
+
+        .nav-pill {
+            display: inline-flex;
+            align-items: center;
+            height: 38px;
+            padding: 0 16px;
+            border-radius: var(--radius-pill);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 180ms ease;
+        }
+
+        .nav-pill:hover { color: #ffffff; background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+
+        /* ==================== BUTTONS ==================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 42px;
+            padding: 0 22px;
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            font-weight: 600;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: all 160ms ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover:not(:disabled) { transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+            box-shadow: 0 12px 30px rgba(244, 63, 94, 0.5);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+
+        .btn-glass:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.28); }
+
+        /* ==================== LAYOUT ==================== */
+        main { flex: 1; padding: 34px 0 64px; }
+
+        .page-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            background: rgba(225, 29, 72, 0.16);
+            border: 1px solid rgba(244, 63, 94, 0.34);
+            color: #fda4af;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .page-title {
+            font-family: var(--font-display);
+            font-size: clamp(26px, 3vw, 32px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 26px; }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        /* ==================== FORM CARD ==================== */
+        .form-card { border-radius: 26px; padding: 28px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field-group { display: flex; flex-direction: column; gap: 8px; }
+        .field-group--full { grid-column: 1 / -1; }
+
+        .field-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .field-hint { font-size: 11.5px; color: var(--text-muted); font-weight: 400; }
+
+        .glass-input {
+            height: 44px;
+            width: 100%;
+            padding: 0 16px;
+            border-radius: 15px;
+            background: rgba(7, 10, 19, 0.56);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            transition: all 160ms ease;
+        }
+
+        .glass-input::placeholder { color: #64748b; }
+
+        .glass-input:focus {
+            outline: none;
+            border-color: rgba(244, 63, 94, 0.7);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22);
+            background: rgba(7, 10, 19, 0.82);
+        }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 4px;
+        }
+
+        .rank-chip {
+            height: 28px;
+            padding: 0 12px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .rank-chip:hover,
+        .rank-chip.is-selected {
+            background: rgba(244, 63, 94, 0.24);
+            border-color: rgba(244, 63, 94, 0.52);
+            color: #ffffff;
+        }
+
+        .alert-error {
+            padding: 13px 16px;
+            border-radius: 16px;
+            background: rgba(225, 29, 72, 0.2);
+            border: 1px solid rgba(244, 63, 94, 0.48);
+            color: #ffe4e6;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 18px;
+        }
+
+        .form-actions {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* ==================== LIVE PREVIEW CARD ==================== */
+        .preview-card {
+            border-radius: 26px;
+            padding: 24px;
+            position: sticky;
+            top: 86px;
+        }
+
+        .preview-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .preview-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+        }
+
+        .preview-head {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            margin-bottom: 16px;
+        }
+
+        .preview-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.4), rgba(79, 70, 229, 0.4));
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .preview-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .preview-name {
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            word-break: break-word;
+        }
+
+        .preview-badges { margin-top: 7px; display: flex; gap: 7px; flex-wrap: wrap; }
+
+        .pill-badge {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-secondary);
+        }
+
+        .pill-badge--rank {
+            background: rgba(244, 63, 94, 0.24);
+            border-color: rgba(244, 63, 94, 0.46);
+            color: #fecdd3;
+            text-transform: uppercase;
+        }
+
+        .preview-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 13px;
+        }
+
+        .preview-row:last-child { border-bottom: none; }
+        .preview-key { color: var(--text-muted); }
+        .preview-val { color: #ffffff; font-weight: 500; text-align: right; word-break: break-all; }
+
+        .footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(7, 9, 16, 0.45);
+            backdrop-filter: blur(16px);
+            padding: 18px 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+        @media (max-width: 900px) {
+            .split-grid { grid-template-columns: 1fr; }
+            .preview-card { position: static; }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="topbar-brand" th:href="@{/ninjas/ui/listar}">
+                <span class="brand-mark" aria-hidden="true">CN</span>
+                <span class="brand-copy">
+                    <span class="brand-name">Cadastro de Ninjas</span>
+                    <span class="brand-sub">Novo Registro</span>
+                </span>
+            </a>
+
+            <nav class="topbar-nav">
+                <a class="nav-pill" th:href="@{/ninjas/ui/listar}">← Listagem</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="page-top">
+                <a class="btn btn-glass" th:href="@{/ninjas/ui/listar}">← Voltar para listagem</a>
+                <span class="eyebrow">POST /ninjas/ui/criar</span>
+            </div>
+
+            <h1 class="page-title">Cadastrar Novo Ninja</h1>
+            <p class="page-subtitle">Preencha os dados abaixo para adicionar um shinobi ao cadastro.</p>
+
+            <div class="split-grid">
+                <!-- Formulário -->
+                <section class="form-card glass">
+                    <div id="formError" class="alert-error hidden" role="alert"></div>
+
+                    <form id="createNinjaForm" th:action="@{/ninjas/ui/criar}" method="post" novalidate>
+                        <div class="form-grid">
+                            <div class="field-group field-group--full">
+                                <label class="field-label" for="nome">
+                                    Nome do Ninja *
+                                    <span class="field-hint">Obrigatório</span>
+                                </label>
+                                <input class="glass-input" type="text" id="nome" name="nome" placeholder="Ex: Minato Namikaze" required>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="email">
+                                    E-mail *
+                                    <span class="field-hint">Único no sistema</span>
+                                </label>
+                                <input class="glass-input" type="email" id="email" name="email" placeholder="minato@konoha.com" required>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="idade">
+                                    Idade *
+                                    <span class="field-hint">Em anos</span>
+                                </label>
+                                <input class="glass-input" type="number" id="idade" name="idade" min="1" max="150" placeholder="24" required>
+                            </div>
+
+                            <div class="field-group field-group--full">
+                                <label class="field-label" for="rank">
+                                    Rank Shinobi
+                                    <span class="field-hint">Opcional — clique para preencher rápido</span>
+                                </label>
+                                <input class="glass-input" type="text" id="rank" name="rank" placeholder="Ex: Hokage, Jonin, Anbu...">
+                                <div class="chip-row" aria-label="Sugestões de rank">
+                                    <button type="button" class="rank-chip" data-rank="Genin">Genin</button>
+                                    <button type="button" class="rank-chip" data-rank="Chunin">Chunin</button>
+                                    <button type="button" class="rank-chip" data-rank="Jonin">Jonin</button>
+                                    <button type="button" class="rank-chip" data-rank="Anbu">Anbu</button>
+                                    <button type="button" class="rank-chip" data-rank="Sannin">Sannin</button>
+                                    <button type="button" class="rank-chip" data-rank="Hokage">Hokage</button>
+                                </div>
+                            </div>
+
+                            <div class="field-group field-group--full">
+                                <label class="field-label" for="imgUrl">
+                                    URL da Imagem
+                                    <span class="field-hint">Opcional</span>
+                                </label>
+                                <input class="glass-input" type="url" id="imgUrl" name="imgUrl" placeholder="https://exemplo.com/avatar.jpg">
+                            </div>
+
+                            <div class="field-group field-group--full">
+                                <label class="field-label" for="missaoId">
+                                    ID da Missão
+                                    <span class="field-hint">Opcional — deixe vazio para ninja disponível</span>
+                                </label>
+                                <input class="glass-input" type="number" id="missaoId" name="missoes.id" min="1" placeholder="Ex: 1">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <a class="btn btn-glass" th:href="@{/ninjas/ui/listar}">Cancelar</a>
+                            <button type="submit" id="submitBtn" class="btn btn-primary">Cadastrar Ninja</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Pré-visualização em tempo real -->
+                <aside class="preview-card glass" aria-label="Pré-visualização do cartão">
+                    <div class="preview-tag">
+                        <span class="preview-dot"></span>
+                        Pré-visualização em tempo real
+                    </div>
+
+                    <div class="preview-head">
+                        <div class="preview-avatar" id="prevAvatar">N</div>
+                        <div>
+                            <div class="preview-name" id="prevNome">Novo Ninja</div>
+                            <div class="preview-badges">
+                                <span class="pill-badge">NOVO</span>
+                                <span class="pill-badge pill-badge--rank" id="prevRank">Sem Rank</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="preview-row">
+                        <span class="preview-key">E-mail</span>
+                        <span class="preview-val" id="prevEmail">—</span>
+                    </div>
+                    <div class="preview-row">
+                        <span class="preview-key">Idade</span>
+                        <span class="preview-val" id="prevIdade">—</span>
+                    </div>
+                    <div class="preview-row">
+                        <span class="preview-key">Missão</span>
+                        <span class="preview-val" id="prevMissao">Disponível</span>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span><strong>Cadastro de Ninjas</strong> — Novo Registro</span>
+            <span>Rota: <strong>/ninjas/ui/criar</strong></span>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const form = document.getElementById('createNinjaForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const formError = document.getElementById('formError');
+
+            const nomeEl = document.getElementById('nome');
+            const emailEl = document.getElementById('email');
+            const idadeEl = document.getElementById('idade');
+            const rankEl = document.getElementById('rank');
+            const imgUrlEl = document.getElementById('imgUrl');
+            const missaoIdEl = document.getElementById('missaoId');
+
+            const prevAvatar = document.getElementById('prevAvatar');
+            const prevNome = document.getElementById('prevNome');
+            const prevRank = document.getElementById('prevRank');
+            const prevEmail = document.getElementById('prevEmail');
+            const prevIdade = document.getElementById('prevIdade');
+            const prevMissao = document.getElementById('prevMissao');
+
+            function updatePreview() {
+                const nome = nomeEl.value.trim();
+                const email = emailEl.value.trim();
+                const idade = idadeEl.value.trim();
+                const rank = rankEl.value.trim();
+                const imgUrl = imgUrlEl.value.trim();
+                const missaoId = missaoIdEl.value.trim();
+
+                prevNome.textContent = nome || 'Novo Ninja';
+                prevRank.textContent = rank || 'Sem Rank';
+                prevEmail.textContent = email || '—';
+                prevIdade.textContent = idade ? idade + ' anos' : '—';
+                prevMissao.textContent = missaoId ? 'Missão #' + missaoId : 'Disponível';
+
+                const initial = (nome || 'N').charAt(0).toUpperCase();
+                prevAvatar.textContent = '';
+                if (imgUrl) {
+                    const img = document.createElement('img');
+                    img.src = imgUrl;
+                    img.alt = nome || 'Avatar';
+                    img.onerror = () => { prevAvatar.textContent = initial; };
+                    prevAvatar.appendChild(img);
+                } else {
+                    prevAvatar.textContent = initial;
+                }
+
+                document.querySelectorAll('.rank-chip').forEach(chip => {
+                    chip.classList.toggle('is-selected', chip.dataset.rank.toLowerCase() === rank.toLowerCase());
+                });
+            }
+
+            [nomeEl, emailEl, idadeEl, rankEl, imgUrlEl, missaoIdEl].forEach(el => {
+                el.addEventListener('input', updatePreview);
+            });
+
+            document.querySelectorAll('.rank-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    rankEl.value = chip.dataset.rank;
+                    updatePreview();
+                });
+            });
+
+            function showError(msg) {
+                formError.textContent = msg;
+                formError.classList.remove('hidden');
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                formError.classList.add('hidden');
+
+                const nome = nomeEl.value.trim();
+                const email = emailEl.value.trim();
+                const idade = idadeEl.value.trim();
+
+                if (!nome || !email || !idade) {
+                    showError('Preencha os campos obrigatórios: Nome, E-mail e Idade.');
+                    return;
+                }
+
+                const params = new URLSearchParams();
+                params.append('nome', nome);
+                params.append('email', email);
+                params.append('idade', idade);
+                if (rankEl.value.trim()) params.append('rank', rankEl.value.trim());
+                if (imgUrlEl.value.trim()) params.append('imgUrl', imgUrlEl.value.trim());
+                if (missaoIdEl.value.trim()) params.append('missoes.id', missaoIdEl.value.trim());
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Cadastrando...';
+
+                try {
+                    const response = await fetch('/ninjas/ui/criar', {
+                        method: 'POST',
+                        redirect: 'manual',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                            'Accept': 'application/json'
+                        },
+                        body: params.toString()
+                    });
+
+                    if (response.type === 'opaqueredirect' || (response.status >= 200 && response.status < 400)) {
+                        window.location.href = '/ninjas/ui/listar?criado=1';
+                        return;
+                    }
+
+                    let msg = '';
+                    try {
+                        const data = await response.json();
+                        if (data && data.message) msg = data.message;
+                    } catch (_) {}
+
+                    if (!msg) {
+                        msg = response.status === 400
+                            ? 'Dados inválidos ou e-mail já cadastrado no sistema.'
+                            : 'Não foi possível cadastrar o ninja (HTTP ' + response.status + ').';
+                    }
+                    showError(msg);
+                } catch (_) {
+                    showError('Erro de comunicação com o servidor ao cadastrar.');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Cadastrar Ninja';
+                }
+            });
+
+            updatePreview();
+        })();
+    </script>
+</body>
+</html>
