@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import dev.java10x.Cadastro.Ninjas.Models.NinjaModel;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,12 +30,23 @@ public class MissoesModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    private String nome;
+    private String name;
     private String dificuldade;
 
     //Uma missao pode ter varios ninjas
     @OneToMany (mappedBy = "missoes")
     @JsonIgnore
     private List<NinjaModel> ninjas;
+
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
+    public enum Status{
+        Nova,
+        Em_Andamento,
+        Falha,
+        Concluida
+    }
+
 
 }
